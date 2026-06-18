@@ -65,6 +65,24 @@ jobs:
     expect(validate(doc)).toBe(true);
   });
 
+  it("accepts executor arrays and executor definitions with timeout/permissions", () => {
+    const doc = load(`on: [push]
+executors:
+  hardened:
+    permissions:
+      contents: read
+    timeout-minutes: 10
+  gpu:
+    runs-on: [self-hosted, gpu]
+jobs:
+  release:
+    executor: [hardened, gpu]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo release`);
+    expect(validate(doc)).toBe(true);
+  });
+
   it("starter still transpiles cleanly with the modeline present", () => {
     const result = transpile(STARTER_ACTIO, { fileName: "ci.actio.yml" });
     expect(result.ok).toBe(true);
