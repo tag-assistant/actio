@@ -6,6 +6,16 @@ export type WorkflowData = Record<string, unknown>;
 
 export type Path = (string | number)[];
 
+export interface JobDefaultsInternalSnapshot {
+  jobDefaults?: Record<string, unknown>;
+  executors?: Record<string, unknown>;
+}
+
+export interface ParseContextInternal {
+  /** Preserved macro templates stripped from `ctx.data` after the job_defaults pass. */
+  jobDefaults?: JobDefaultsInternalSnapshot;
+}
+
 /**
  * Author key order, stashed on each mapping as a non-enumerable Symbol so passes
  * (which see plain objects) ignore it, while emit can restore the original order.
@@ -66,6 +76,8 @@ export interface ParseContext {
   diagnostics: Diagnostic[];
   /** Per-node provenance side-table; never serialized. Populated by the IR layer. */
   origins: WeakMap<object, Origin>;
+  /** Non-serialized pass scratch space. */
+  internal: ParseContextInternal;
 }
 
 function offsetToPosition(lc: LineCounter, offset: number) {
@@ -126,5 +138,14 @@ export function parseActio(source: string, fileName: string): ParseContext {
   // we then materialize plain objects that carry that order on KEY_ORDER.
   const js = doc.toJS({ maxAliasCount: -1, mapAsMap: true });
   const data = (mapTreeToData(js) ?? {}) as WorkflowData;
-  return { fileName, source, doc, lineCounter, data, diagnostics, origins: new WeakMap() };
+  return {
+    fileName,
+    source,
+    doc,
+    lineCounter,
+    data,
+    diagnostics,
+    origins: new WeakMap(),
+    internal: {},
+  };
 }
