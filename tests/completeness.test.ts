@@ -10,6 +10,13 @@ const fixtureDirsByPassName: Record<string, string[]> = {
   dynamic_matrix: ["dynamic-matrix"],
   fallback: ["fallback-job", "fallback-notify", "fallback-recover"],
   fragments: ["fragments"],
+  job_defaults: [
+    "job-defaults-normal-merge",
+    "job-defaults-uses-partition",
+    "job-defaults-if-combine",
+    "job-defaults-shape-aware",
+    "executors-expansion",
+  ],
   retry: ["retry-basic", "retry-delay", "retry-shorthand"],
 };
 
